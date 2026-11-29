@@ -1,0 +1,5 @@
+CODE TÍNH NĂNG ĐĂNG KÝ
+- Kiểm tra và sử lý input form register
+- Insert dữ liệu sạch vào bảng user trong  db
+- Gửi mail kích hoạt cho ng dùng
+- Người dùng click vào link kích hoạt -> xử lý active cho tài khoản

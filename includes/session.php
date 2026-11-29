@@ -4,7 +4,7 @@ if(!defined('_BIN')){
 }
 
 //set session
-function setSession(string $key, string $value){
+function setSession(string $key, $value){
     if(!empty(session_id())){
         $_SESSION[$key] = $value;
         return true;   
@@ -41,7 +41,7 @@ function removeSession($key = ''){
 }
 
 //Tạo session flash
-function setSessionFlash(string $key,string $value){
+function setSessionFlash(string $key, $value){
     $key .= 'Flash';
     $result = setSession($key, $value);
     return  $result;

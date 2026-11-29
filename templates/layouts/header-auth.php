@@ -102,7 +102,7 @@ if(!defined('_BIN')){
     <link rel="stylesheet" href="<?php echo _HOST_URL_TEMPLATES; ?>/assets/css/adminlte.css" />
     <!--end::Required Plugin(AdminLTE)-->
 
-    <link rel="stylesheet" href="<?php echo _HOST_URL_TEMPLATES; ?>/assets/css/login.css" />
+    <link rel="stylesheet" href="<?php echo _HOST_URL_TEMPLATES; ?>/assets/css/login.css?<?php rand(); ?>" />
 
   </head>
   <!--end::Head-->

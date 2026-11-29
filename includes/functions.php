@@ -127,4 +127,62 @@ function filterData($method = ''){
     return $filterArr;
 }
 
+
+//  Validate(kiểm tra định dạng) email
+function validateEmail($email){
+    if(!empty($email)){
+        $checkEmail = filter_var($email, FILTER_VALIDATE_EMAIL); // sai thì trả về false
+    }
+    return $checkEmail; // đúng thì  trả về email 
+}
+
+//  Validate(kiểm tra định dạng) int
+function validateInt($number){
+    if(!empty($number)){
+        $checkNumber = filter_var($number, FILTER_VALIDATE_INT);
+    }
+    return $checkNumber;
+}
+
+//  Validate(kiểm tra định dạng) phone (0xxxxxxxxx)
+function validatePhone($phone){
+    if(!empty(trim($phone))){
+        $phoneFirst = false;
+        if($phone[0] == '0'){
+            $phoneFirst = true;
+            $phone = substr($phone , 1);
+        }
+
+        $checkPhone = false;
+        if(validateInt($phone) && strlen(trim($phone)) == 9){
+            $checkPhone = true;
+        }
+
+        if($phoneFirst && $checkPhone){
+            return true;
+        }
+        return false;
+    }else{
+        echo 'Hãy nhập sdt vào hàm';
+        return false;
+    }
+}
+
+//  thông báo register
+function getMess($mess, $mess_type = 'success'){
+    /*<div class="annouce_message alert alert-success"><?php echo $mess; ?></div>*/
+    echo '<div class="annouce_message alert alert-' . $mess_type . '"> ' . $mess . '</div>';
+}
+
+//  Hiển thị lỗi
+function formError($error, $fieldName){
+    /**<div class="error">
+                <?php echo !empty($errorsArr['fullname']) ? reset($errorsArr['fullname']) : false ?>
+              </div>  */
+    if(!empty($error[$fieldName])){
+        return '<div class="error">' . reset($error[$fieldName]) . '</div>';
+    }else{
+        return false;
+    }
+}
 ?>

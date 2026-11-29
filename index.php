@@ -17,8 +17,6 @@ require_once './includes/mailer/SMTP.php';
 
 require_once './includes/functions.php';
 
-//$val = sendEmail('binle0723@gmail.com','test mail', 'Nội dung email đang test');
-
 
 $module = _MODULE;
 $action = _ACTION;
