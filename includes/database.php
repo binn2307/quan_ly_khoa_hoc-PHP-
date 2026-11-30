@@ -46,7 +46,7 @@ function insert(string $table, array $data){
 
     $sql = "INSERT INTO $table ($cot) VALUES($place)";
     $stmt = $conn->prepare($sql);
-    $stmt->execute($data);
+    return $stmt->execute($data);
 }
 
 //update dữ liệu 
@@ -66,7 +66,7 @@ function update(string $table, array $data, $condition = ''){
     }
 
     $stmt = $conn->prepare($sql);
-    $stmt->execute($data);
+    return $stmt->execute($data);
 }
 //xóa dữ liệu
 function delete(string $table, $condition = ''){
@@ -78,7 +78,7 @@ function delete(string $table, $condition = ''){
     }
 
     $stmt = $conn->prepare($sql);
-    $stmt->execute();
+    return $stmt->execute();
 }
 
 //hàm lấy ID dữ liệu mới insert

@@ -10,75 +10,107 @@ layout('header-auth',$data);
 
 if(isPost()){
   $filter = filterData();
-  $error  = [];
+  $errors  = [];
 
   //  validate fullname
   if(empty(trim($filter['fullname']))){
-    $error['fullname']['required'] = 'Họ tên bắt buộc phải nhập';
+    $errors['fullname']['required'] = 'Họ tên bắt buộc phải nhập';
   }else{
     if(strlen(trim($filter['fullname'])) < 5){
-      $error['fullname']['length'] = 'Họ tên phải nhiều hơn 5 kí tự';
+      $errors['fullname']['length'] = 'Họ tên phải nhiều hơn 5 kí tự';
     }
   }
 
   //  validate email
   if(empty(trim($filter['email']))){
-    $error['email']['required'] = 'Email bắt buộc phải nhập';
+    $errors['email']['required'] = 'Email bắt buộc phải nhập';
   }else{
     //  kiểm tra định dạng và email đã tồn tại trong db chưa
     if(!validateEmail(trim($filter['email']))){
-      $error['email']['isEmail'] = 'Email không đúng định dạng';
+      $errors['email']['isEmail'] = 'Email không đúng định dạng';
     }else{
     $email = $filter['email'];
     //  lấy số bản ghi trùng với email đang register
     //  nếu >  0 thì có nghĩa mail đã tồn tại rồi
     $checkMail = getRow("SELECT * FROM user WHERE email = '$email'");
     if($checkMail > 0){
-      $error['email']['check'] = 'Email đã tồn tại';
+      $errors['email']['check'] = 'Email đã tồn tại';
     }
     }
   }
 
   //  validate phone
   if(empty(trim($filter['phone']))){
-    $error['phone']['required'] = 'SDT bắt buộc phải nhập';
+    $errors['phone']['required'] = 'SDT bắt buộc phải nhập';
   }else {
     //  kiểm tra định dạng phone
     if(!validatePhone(trim($filter['phone']))){
-      $error['phone']['isPhone'] = 'SDT không đúng định dạng';
+      $errors['phone']['isPhone'] = 'SDT không đúng định dạng';
     }
   }
 
   //  validate password
   if(empty(trim($filter['password']))){
-    $error['password']['required'] = 'Mật khẩu bắt buộc phải nhập';
+    $errors['password']['required'] = 'Mật khẩu bắt buộc phải nhập';
   }else{
     //  mật khẩu phải lớn hơn 6 ký tự
     if(strlen(trim($filter['password'])) < 6){
-      $error['password']['length'] = 'Mật khẩu phải có độ dài từ 6 ký tự';
+      $errors['password']['length'] = 'Mật khẩu phải có độ dài từ 6 ký tự';
     }
   }
 
   //  validate confirm_password
   if(empty(trim($filter['confirm_password']))){
-    $error['confirm_password']['required'] = 'Vui lòng nhập vào ô nhập lại mật khẩu';
+    $errors['confirm_password']['required'] = 'Vui lòng nhập vào ô nhập lại mật khẩu';
   }else{
     if(trim($filter['confirm_password']) !== trim($filter['password'])){
-      $error['confirm_password']['like'] = 'Mật khẩu nhập lại không khớp';
+      $errors['confirm_password']['like'] = 'Mật khẩu nhập lại không khớp';
     }
   }
 
-  if(empty($error)){
-    $mess = 'Đăng ký thành công!';
-    $mess_type = 'success';
-  }else{
-    $mess = 'Dữ liệu không hợp lệ, hãy kiểm tra lại!';
-    $mess_type = 'danger';
-  }
+  if(empty($errors)){
 
-  setSessionFlash('errors',$error);
+    $activeToken = sha1(uniqid().time());
+    $data = [
+      'fullname' => $filter['fullname'],
+      'email'    => $filter['email'],
+      'phone'    => $filter['phone'],
+      'password' => password_hash($filter['password'],PASSWORD_DEFAULT), //Mã hóa mật khẩu
+      'active_token' => $activeToken,
+      'group_id'     => 1,
+      'created_at'   => date('Y:m:d H:i:s')
+    ];
+
+    $insertStatus = insert('user',$data);
+
+    if($insertStatus){
+
+    //  Gửi email
+    $emailTo = $filter['email'];
+    $subject = 'Kích hoạt tài khoản hệ thống BIN!!';
+    $content = 'Chúc mừng bạn đã đăng ký thành công tài khoản tại BIN COURSE. <br>';
+    $content .= 'Để kích hoạt tài khoản, vui lòng nhấn vào đường link bên dưới: <br>';
+    $content .= _HOST_URL . '/?module=auth&action=active&token=' . $activeToken . '<br>';
+    $content .= 'Cảm ơn các bạn đã ủng hộ!';
+    sendEmail($email,$subject,$content);
+
+    setSessionFlash('mess','Đăng ký thành công, vui lòng kích hoạt tài khoản gmail!');
+    setSessionFlash('mess_type','success');
+    }else{
+    setSessionFlash('mess','Đăng ký không thành công!');
+    setSessionFlash('mess_type','danger');
+    }
+  }else{
+    setSessionFlash('mess','Dữ liệu không hợp lệ, vui lòng kiểm tra lại!');
+    setSessionFlash('mess_type','danger');
+  }
+  setSessionFlash('oldData',$filter);
+  setSessionFlash('errors',$errors);
 }
 
+$mess = getSessionFlash('mess');
+$mess_type = getSessionFlash('mess_type');
+$oldData  = getSessionFlash('oldData');
 $errorsArr = getSessionFlash('errors');
 
 ?>
@@ -99,25 +131,25 @@ $errorsArr = getSessionFlash('errors');
           <!-- NAME, EMAIL, PHONE, PASS, REPASS -->
            <!-- NAME -->
           <div data-mdb-input-init class="form-outline mb-4">
-            <input type="text" name="fullname" class="form-control form-control-lg"
+            <input type="text" name="fullname" value="<?php echo reloadData($oldData, 'fullname');  ?>" class="form-control form-control-lg"
               placeholder="Họ tên " />  
               <?php echo formError($errorsArr, 'fullname'); ?>
           </div>
           <!-- EMAIL -->
           <div data-mdb-input-init class="form-outline mb-4">
-            <input type="email" name="email"  class="form-control form-control-lg"
+            <input type="email" name="email" value="<?php echo reloadData($oldData, 'email');  ?>" class="form-control form-control-lg"
               placeholder="Địa chỉ email" />
               <?php echo formError($errorsArr, 'email'); ?>    
           </div>
           <!-- PHONE -->
           <div data-mdb-input-init class="form-outline mb-4">
-            <input type="text" name="phone" class="form-control form-control-lg"
+            <input type="text" name="phone" value="<?php echo reloadData($oldData, 'phone');  ?>" class="form-control form-control-lg"
               placeholder="Số điện thoại" /> 
               <?php echo formError($errorsArr, 'phone'); ?>         
           </div>
           <!-- Password input -->
           <div data-mdb-input-init class="form-outline mb-3">
-            <input type="password" name="password" id="form3Example4" class="form-control form-control-lg"
+            <input type="password" name="password" value="<?php echo reloadData($oldData, 'password');  ?>" id="form3Example4" class="form-control form-control-lg"
               placeholder="Nhập mật khẩu" />
               <?php echo formError($errorsArr, 'password'); ?> 
           </div>

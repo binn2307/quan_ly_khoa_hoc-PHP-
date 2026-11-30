@@ -185,4 +185,9 @@ function formError($error, $fieldName){
         return false;
     }
 }
+
+//  Hiển thị lại các giá trị hợp lệ trong các ô input mà user đã nhập ở register
+function reloadData($oldData, $fieldName){
+    return !empty($oldData[$fieldName]) ? $oldData[$fieldName] : null;
+}
 ?>
